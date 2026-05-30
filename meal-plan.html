@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Εβδομαδιαίο Πλάνο</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #181818;
+    --surface2: #222222;
+    --border: #2a2a2a;
+    --accent: #c8f542;
+    --accent2: #42c8f5;
+    --text: #f0f0f0;
+    --muted: #666;
+    --meal1: #f5a742;
+    --meal2: #42c8f5;
+    --meal3: #f54242;
+    --meal4: #c842f5;
+    --meal5: #42f5a7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 40px 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 7px 18px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  .tab:not(.active):hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .section { display: none; padding: 20px; }
+  .section.active { display: block; }
+
+  /* MEALS SECTION */
+  .meals-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .meal-card {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform 0.15s;
+  }
+
+  .meal-card:hover { transform: translateY(-1px); }
+
+  .meal-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .meal-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.2rem;
+    line-height: 1;
+    min-width: 32px;
+  }
+
+  .meal-info { flex: 1; }
+
+  .meal-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .meal-macros {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .meal-ingredients {
+    padding: 0 16px 14px 62px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ingredient-pill {
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .m1 .meal-num { color: var(--meal1); }
+  .m1 .meal-header { border-left: 3px solid var(--meal1); }
+  .m2 .meal-num { color: var(--meal2); }
+  .m2 .meal-header { border-left: 3px solid var(--meal2); }
+  .m3 .meal-num { color: var(--meal3); }
+  .m3 .meal-header { border-left: 3px solid var(--meal3); }
+  .m4 .meal-num { color: var(--meal4); }
+  .m4 .meal-header { border-left: 3px solid var(--meal4); }
+  .m5 .meal-num { color: var(--meal5); }
+  .m5 .meal-header { border-left: 3px solid var(--meal5); }
+
+  /* SUMMARY BAR */
+  .summary-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.6rem;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* SHOPPING SECTION */
+  .shopping-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .shopping-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+
+  .reset-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .category-block {
+    margin-bottom: 18px;
+  }
+
+  .category-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .shopping-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .shop-item-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .shop-item {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .shop-item:active { transform: scale(0.98); }
+
+  .shop-item.checked {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  .shop-item.checked .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .shop-item.checked .check-box::after {
+    content: '✓';
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .item-name {
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .item-qty {
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 600;
+    font-family: 'Bebas Neue', cursive;
+    letter-spacing: 0.5px;
+  }
+
+  .item-note {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .item-comment {
+    font-size: 0.72rem;
+    color: var(--accent2);
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  .edit-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .edit-btn:hover { color: var(--accent2); }
+
+  .comment-input-wrap {
+    display: none;
+    padding: 8px 14px 12px 48px;
+    border-top: 1px solid var(--border);
+  }
+
+  .comment-input-wrap.open { display: flex; gap: 8px; }
+
+  .comment-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .comment-input:focus { border-color: var(--accent2); }
+  .comment-input::placeholder { color: var(--muted); }
+
+  .comment-save-btn {
+    background: var(--accent2);
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: #000;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .progress-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    color: var(--accent);
+    min-width: 55px;
+    text-align: right;
+  }
+
+  /* NOTES SECTION */
+  .notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .notes-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+
+  .notes-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .notes-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .notes-input:focus { border-color: var(--accent); }
+  .notes-input::placeholder { color: var(--muted); }
+
+  .add-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    color: #000;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+
+  .note-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+    transition: all 0.15s;
+  }
+
+  .note-item.checked { opacity: 0.4; text-decoration: line-through; }
+
+  .note-item.checked .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .note-item.checked .check-box::after {
+    content: '✓';
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .note-text {
+    flex: 1;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s;
+    line-height: 1;
+  }
+
+  .delete-btn:hover { color: #f54242; }
+
+  .empty-notes {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 40px 0;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>MEAL PLAN</h1>
+    <span class="subtitle">Εβδομαδιαίο · 5 γεύματα/μέρα</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('meals', this)">📋 Πλάνο</button>
+    <button class="tab" onclick="switchTab('shopping', this)">🛒 Αγορές</button>
+  </div>
+</header>
+
+<!-- MEALS TAB -->
+<div id="meals" class="section active">
+
+  <div class="summary-bar">
+    <div class="stat">
+      <span class="stat-val">~2220</span>
+      <span class="stat-label">Θερμίδες</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">~176g</span>
+      <span class="stat-label">Πρωτεΐνη</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">~262g</span>
+      <span class="stat-label">Υδατάνθρακες</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">5</span>
+      <span class="stat-label">Γεύματα</span>
+    </div>
+  </div>
+
+  <div class="meals-grid">
+
+    <div class="meal-card m1">
+      <div class="meal-header">
+        <span class="meal-num">1</span>
+        <div class="meal-info">
+          <div class="meal-name">Πρωινό / Breakfast</div>
+          <div class="meal-macros">🕖 06:30 · ~540 kcal · ~30g P · ~60g C · ~22g F</div>
+        </div>
+      </div>
+      <div class="meal-ingredients">
+        <span class="ingredient-pill">🥚 4 Αυγά</span>
+        <span class="ingredient-pill">🌾 70g Βρώμη</span>
+        <span class="ingredient-pill">🍌 1 Μπανάνα</span>
+      </div>
+    </div>
+
+    <div class="meal-card m2">
+      <div class="meal-header">
+        <span class="meal-num">2</span>
+        <div class="meal-info">
+          <div class="meal-name">Γεύμα Α / Meal A</div>
+          <div class="meal-macros">🕤 09:30 · ~480 kcal · ~44g P · ~78g C · ~5g F</div>
+        </div>
+      </div>
+      <div class="meal-ingredients">
+        <span class="ingredient-pill">🍗 140g Κοτόπουλο</span>
+        <span class="ingredient-pill">🍚 100g Ρύζι</span>
+      </div>
+    </div>
+
+    <div class="meal-card m3">
+      <div class="meal-header">
+        <span class="meal-num">3</span>
+        <div class="meal-info">
+          <div class="meal-name">Γεύμα Β / Meal B</div>
+          <div class="meal-macros">🕧 12:30 · ~310 kcal · ~42g P · ~22g C · ~5g F</div>
+        </div>
+      </div>
+      <div class="meal-ingredients">
+        <span class="ingredient-pill">🍗 140g Κοτόπουλο</span>
+        <span class="ingredient-pill">🥔 2 Πατάτες</span>
+      </div>
+    </div>
+
+    <div class="meal-card m4">
+      <div class="meal-header">
+        <span class="meal-num">4</span>
+        <div class="meal-info">
+          <div class="meal-name">Γεύμα Γ / Meal C</div>
+          <div class="meal-macros">🕞 15:30 · ~500 kcal · ~40g P · ~85g C · ~2g F</div>
+        </div>
+      </div>
+      <div class="meal-ingredients">
+        <span class="ingredient-pill">🐟 150g Τόνος</span>
+        <span class="ingredient-pill">🍝 100g Ζυμαρικά</span>
+        <span class="ingredient-pill">🍎 1 Φρούτο</span>
+      </div>
+    </div>
+
+    <div class="meal-card m5">
+      <div class="meal-header">
+        <span class="meal-num">5</span>
+        <div class="meal-info">
+          <div class="meal-name">Σνακ / Snack</div>
+          <div class="meal-macros">🕗 20:00 · ~390 kcal · ~20g P · ~17g C · ~25g F</div>
+        </div>
+      </div>
+      <div class="meal-ingredients">
+        <span class="ingredient-pill">🥛 200g Γιαούρτι</span>
+        <span class="ingredient-pill">🥜 50g Φυστικοβούτυρο</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SHOPPING TAB -->
+<div id="shopping" class="section">
+
+  <div class="shopping-header">
+    <span class="shopping-title">Λίστα Διατροφής · 7 μέρες</span>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-text" id="progressText">0 / 9</span>
+  </div>
+
+  <div class="category-block">
+    <div class="category-label">🐾 Πρωτεΐνη</div>
+    <div class="shopping-items">
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Αυγά<div class="item-note">7×4 = 28 τεμ.</div><div class="item-comment" id="cmt-Αυγά"></div></div>
+          <span class="item-qty">28 ΤΕΜ</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Αυγά')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Αυγά">
+          <input class="comment-input" id="inp-Αυγά" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Αυγά')" />
+          <button class="comment-save-btn" onclick="saveComment('Αυγά')">OK</button>
+        </div>
+      </div>
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Κοτόπουλο φιλέτο<div class="item-note">7×140g×2 γεύματα</div><div class="item-comment" id="cmt-Κοτόπουλο"></div></div>
+          <span class="item-qty">2 KG</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Κοτόπουλο')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Κοτόπουλο">
+          <input class="comment-input" id="inp-Κοτόπουλο" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Κοτόπουλο')" />
+          <button class="comment-save-btn" onclick="saveComment('Κοτόπουλο')">OK</button>
+        </div>
+      </div>
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Τόνος (κονσέρβα)<div class="item-note">7×150g ≈ 5-6 κονσέρβες</div><div class="item-comment" id="cmt-Τόνος"></div></div>
+          <span class="item-qty">1050 G</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Τόνος')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Τόνος">
+          <input class="comment-input" id="inp-Τόνος" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Τόνος')" />
+          <button class="comment-save-btn" onclick="saveComment('Τόνος')">OK</button>
+        </div>
+      </div>
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Γιαούρτι<div class="item-note">7×200g</div><div class="item-comment" id="cmt-Γιαούρτι"></div></div>
+          <span class="item-qty">1.4 KG</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Γιαούρτι')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Γιαούρτι">
+          <input class="comment-input" id="inp-Γιαούρτι" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Γιαούρτι')" />
+          <button class="comment-save-btn" onclick="saveComment('Γιαούρτι')">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="category-block">
+    <div class="category-label">🌾 Υδατάνθρακες</div>
+    <div class="shopping-items">
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Ζυμαρικά<div class="item-note">7×100g (γεύμ. Γ μόνο)</div><div class="item-comment" id="cmt-Ζυμαρικά"></div></div>
+          <span class="item-qty">700 G</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Ζυμαρικά')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Ζυμαρικά">
+          <input class="comment-input" id="inp-Ζυμαρικά" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Ζυμαρικά')" />
+          <button class="comment-save-btn" onclick="saveComment('Ζυμαρικά')">OK</button>
+        </div>
+      </div>
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Ρύζι<div class="item-note">7×100g</div><div class="item-comment" id="cmt-Ρύζι"></div></div>
+          <span class="item-qty">700 G</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Ρύζι')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Ρύζι">
+          <input class="comment-input" id="inp-Ρύζι" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Ρύζι')" />
+          <button class="comment-save-btn" onclick="saveComment('Ρύζι')">OK</button>
+        </div>
+      </div>
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Πατάτες<div class="item-note">7×2 τεμ.</div><div class="item-comment" id="cmt-Πατάτες"></div></div>
+          <span class="item-qty">14 ΤΕΜ</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Πατάτες')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Πατάτες">
+          <input class="comment-input" id="inp-Πατάτες" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Πατάτες')" />
+          <button class="comment-save-btn" onclick="saveComment('Πατάτες')">OK</button>
+        </div>
+      </div>
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Βρώμη<div class="item-note">7×70g</div><div class="item-comment" id="cmt-Βρώμη"></div></div>
+          <span class="item-qty">500 G</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Βρώμη')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Βρώμη">
+          <input class="comment-input" id="inp-Βρώμη" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Βρώμη')" />
+          <button class="comment-save-btn" onclick="saveComment('Βρώμη')">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="category-block">
+    <div class="category-label">🍌 Φρούτα & Extras</div>
+    <div class="shopping-items">
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Μπανάνες<div class="item-note">1 τεμ./μέρα (γεύμα 1)</div><div class="item-comment" id="cmt-Μπανάνες"></div></div>
+          <span class="item-qty">7 ΤΕΜ</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Μπανάνες')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Μπανάνες">
+          <input class="comment-input" id="inp-Μπανάνες" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Μπανάνες')" />
+          <button class="comment-save-btn" onclick="saveComment('Μπανάνες')">OK</button>
+        </div>
+      </div>
+      <div class="shop-item-wrap">
+        <div class="shop-item" onclick="toggle(this.parentElement)">
+          <div class="check-box"></div>
+          <div class="item-name">Φυστικοβούτυρο<div class="item-note">7×50g = 350g</div><div class="item-comment" id="cmt-Φυστικοβούτυρο"></div></div>
+          <span class="item-qty">1 ΒΑΖΟ</span>
+          <button class="edit-btn" onclick="event.stopPropagation(); toggleComment('Φυστικοβούτυρο')">✏️</button>
+        </div>
+        <div class="comment-input-wrap" id="wrap-Φυστικοβούτυρο">
+          <input class="comment-input" id="inp-Φυστικοβούτυρο" placeholder="Προσθήκη σημείωσης..." onkeydown="if(event.key==='Enter') saveComment('Φυστικοβούτυρο')" />
+          <button class="comment-save-btn" onclick="saveComment('Φυστικοβούτυρο')">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXTRAS SECTION -->
+  <div style="margin-top: 28px;">
+    <div class="shopping-header">
+      <span class="shopping-title">Extras</span>
+      <button class="reset-btn" onclick="resetNotes()">↺ Reset</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="notesProgressFill" style="width:0%"></div>
+      </div>
+      <span class="progress-text" id="notesProgressText">0 / 0</span>
+    </div>
+
+    <div class="notes-input-row">
+      <input class="notes-input" id="noteInput" type="text" placeholder="π.χ. χαρτί κουζίνας, σαμπουάν..." onkeydown="if(event.key==='Enter') addNote()" />
+      <button class="add-btn" onclick="addNote()">+ Προσθήκη</button>
+    </div>
+
+    <div id="notesList"></div>
+    <div id="emptyNotes" class="empty-notes">Δεν υπάρχουν extras ακόμα</div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tab).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  const STORAGE_KEY = 'mealplan_checked';
+
+  function loadState() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch { return {}; }
+  }
+
+  function saveState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function getItemKey(el) {
+    return el.querySelector('.item-name').childNodes[0].textContent.trim();
+  }
+
+  function updateProgress() {
+    const items = document.querySelectorAll('.shop-item');
+    const checked = document.querySelectorAll('.shop-item.checked').length;
+    const total = items.length;
+    const pct = total ? Math.round((checked / total) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = checked + ' / ' + total;
+  }
+
+  function toggle(wrap) {
+    const item = wrap.querySelector('.shop-item');
+    item.classList.toggle('checked');
+    const state = loadState();
+    state[getItemKey(item)] = item.classList.contains('checked');
+    saveState(state);
+    updateProgress();
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.shop-item').forEach(el => el.classList.remove('checked'));
+    saveState({});
+    // Clear all comments
+    saveComments({});
+    document.querySelectorAll('.item-comment').forEach(el => el.textContent = '');
+    document.querySelectorAll('.comment-input').forEach(el => el.value = '');
+    document.querySelectorAll('.comment-input-wrap').forEach(el => el.classList.remove('open'));
+    updateProgress();
+  }
+
+  // ITEM COMMENTS
+  const CMT_KEY = 'mealplan_comments';
+
+  function loadComments() {
+    try { return JSON.parse(localStorage.getItem(CMT_KEY) || '{}'); } catch { return {}; }
+  }
+
+  function saveComments(c) {
+    try { localStorage.setItem(CMT_KEY, JSON.stringify(c)); } catch {}
+  }
+
+  function toggleComment(id) {
+    const wrap = document.getElementById('wrap-' + id);
+    const inp = document.getElementById('inp-' + id);
+    wrap.classList.toggle('open');
+    if (wrap.classList.contains('open')) inp.focus();
+  }
+
+  function saveComment(id) {
+    const inp = document.getElementById('inp-' + id);
+    const val = inp.value.trim();
+    const c = loadComments();
+    if (val) c[id] = val; else delete c[id];
+    saveComments(c);
+    const cmt = document.getElementById('cmt-' + id);
+    cmt.textContent = val ? '💬 ' + val : '';
+    document.getElementById('wrap-' + id).classList.remove('open');
+  }
+
+  function restoreComments() {
+    const c = loadComments();
+    Object.keys(c).forEach(id => {
+      const cmt = document.getElementById('cmt-' + id);
+      const inp = document.getElementById('inp-' + id);
+      if (cmt) cmt.textContent = '💬 ' + c[id];
+      if (inp) inp.value = c[id];
+    });
+  }
+
+  // NOTES
+  const NOTES_KEY = 'mealplan_notes';
+
+  function loadNotes() {
+    try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); } catch { return []; }
+  }
+
+  function saveNotes(notes) {
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch {}
+  }
+
+  function renderNotes() {
+    const notes = loadNotes();
+    const list = document.getElementById('notesList');
+    const empty = document.getElementById('emptyNotes');
+    list.innerHTML = '';
+    empty.style.display = notes.length ? 'none' : 'block';
+    const checked = notes.filter(n => n.checked).length;
+    const total = notes.length;
+    const pct = total ? Math.round((checked / total) * 100) : 0;
+    document.getElementById('notesProgressFill').style.width = pct + '%';
+    document.getElementById('notesProgressText').textContent = checked + ' / ' + total;
+    notes.forEach((note, i) => {
+      const el = document.createElement('div');
+      el.className = 'note-item' + (note.checked ? ' checked' : '');
+      el.innerHTML = `
+        <div class="check-box" onclick="toggleNote(${i})"></div>
+        <span class="note-text" onclick="toggleNote(${i})">${note.text}</span>
+        <button class="delete-btn" onclick="deleteNote(${i})">✕</button>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  function addNote() {
+    const input = document.getElementById('noteInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const notes = loadNotes();
+    notes.push({ text, checked: false });
+    saveNotes(notes);
+    input.value = '';
+    renderNotes();
+  }
+
+  function toggleNote(i) {
+    const notes = loadNotes();
+    notes[i].checked = !notes[i].checked;
+    saveNotes(notes);
+    renderNotes();
+  }
+
+  function deleteNote(i) {
+    const notes = loadNotes();
+    notes.splice(i, 1);
+    saveNotes(notes);
+    renderNotes();
+  }
+
+  function resetNotes() {
+    saveNotes([]);
+    renderNotes();
+  }
+
+  // Restore state on load
+  window.addEventListener('DOMContentLoaded', () => {
+    const state = loadState();
+    document.querySelectorAll('.shop-item').forEach(el => {
+      if (state[getItemKey(el)]) el.classList.add('checked');
+    });
+    updateProgress();
+    restoreComments();
+    renderNotes();
+  });
+</script>
+
+</body>
+</html>
